@@ -55,7 +55,7 @@ Library/Keyboard Layouts/SoloLayout.bundle/**
 {{ end }}
 {{ if eq .chezmoi.os "darwin" }}
 # These application configs are only synced to Linux machines.
-{{ range list "MultiViewer" "asm-lsp" "cliamp" "neomutt" "spotify-tui" "sql-language-server" "sqruff" "viu" "zellij" -}}
+{{ range list "MultiViewer" "asm-lsp" "cliamp" "neomutt" "spotify-tui" "sql-language-server" "viu" "zellij" -}}
 .config/{{ . }}
 .config/{{ . }}/**
 {{ end }}
@@ -178,6 +178,9 @@ docs/**
 tests
 chezmoi.toml.example
 justfile
+Brewfile
+mise.toml
+mise.lock
 taplo.toml
 bacon.toml
 

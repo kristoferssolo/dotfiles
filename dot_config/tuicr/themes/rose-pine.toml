@@ -1,0 +1,60 @@
+# Rosé Pine (main) for tuicr
+# Palette: https://rosepinetheme.com/palette/ingredients
+# Diff backgrounds blend `base` with foam/love at 15% (diff) and 10% (syntax).
+#
+# base #191724  surface #1f1d2e  overlay #26233a
+# muted #6e6a86  subtle #908caa  text #e0def4
+# love #eb6f92  gold #f6c177  rose #ebbcba  pine #31748f  foam #9ccfd8  iris #c4a7e7
+# highlight low #21202e  med #403d52  high #524f67
+
+panel_bg = "#191724"
+bg_highlight = "#403d52"
+fg_primary = "#e0def4"
+fg_secondary = "#908caa"
+fg_dim = "#6e6a86"
+
+diff_add = "#9ccfd8"
+diff_add_bg = "#2c323f"
+diff_del = "#eb6f92"
+diff_del_bg = "#382434"
+diff_context = "#e0def4"
+diff_hunk_header = "#c4a7e7"
+expanded_context_fg = "#6e6a86"
+
+syntax_add_bg = "#262936"
+syntax_del_bg = "#2e1f2f"
+# Official Rosé Pine tmTheme: https://github.com/rose-pine/tm-theme (MIT)
+syntax_theme = "rose-pine.tmTheme"
+
+file_added = "#9ccfd8"
+file_modified = "#ebbcba"
+file_deleted = "#eb6f92"
+file_renamed = "#31748f"
+
+reviewed = "#9ccfd8"
+pending = "#f6c177"
+
+comment_note = "#c4a7e7"
+comment_suggestion = "#9ccfd8"
+comment_issue = "#eb6f92"
+comment_praise = "#ebbcba"
+
+border_focused = "#c4a7e7"
+border_unfocused = "#524f67"
+status_bar_bg = "#1f1d2e"
+cursor_color = "#ebbcba"
+cursor_line_bg = "#21202e"
+branch_name = "#c4a7e7"
+help_indicator = "#6e6a86"
+
+message_info_fg = "#191724"
+message_info_bg = "#9ccfd8"
+message_warning_fg = "#191724"
+message_warning_bg = "#f6c177"
+message_error_fg = "#191724"
+message_error_bg = "#eb6f92"
+update_badge_fg = "#191724"
+update_badge_bg = "#ebbcba"
+
+mode_fg = "#191724"
+mode_bg = "#ebbcba"

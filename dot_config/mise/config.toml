@@ -1,0 +1,11 @@
+[settings]
+lockfile = true
+
+[tools]
+node = "latest"
+pnpm = "latest"
+just = "latest"
+cargo-binstall = "latest"
+sccache = "latest"
+"cargo:bacon" = "latest"
+"github:agavra/tuicr" = "latest"

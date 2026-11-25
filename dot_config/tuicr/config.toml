@@ -1,0 +1,4 @@
+theme = "rose-pine"
+commnet_vim = true
+relative_line_numbers = true
+scroll_offset = 10

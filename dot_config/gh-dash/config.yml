@@ -25,3 +25,29 @@ keybindings:
 pager:
   diff: "diffnav"
 confirmQuit: false
+
+# Rosé Pine (main): https://rosepinetheme.com/palette/ingredients
+theme:
+  colors:
+    text:
+      primary: "#e0def4" # text
+      secondary: "#908caa" # subtle
+      inverted: "#191724" # base
+      faint: "#6e6a86" # muted
+      warning: "#f6c177" # gold
+      success: "#9ccfd8" # foam
+      error: "#eb6f92" # love
+      actor: "#c4a7e7" # iris
+    background:
+      selected: "#403d52" # highlight med
+    border:
+      primary: "#524f67" # highlight high
+      secondary: "#6e6a86" # muted
+      faint: "#26233a" # overlay
+    icon:
+      newcontributor: "#9ccfd8" # foam
+      contributor: "#c4a7e7" # iris
+      collaborator: "#f6c177" # gold
+      member: "#ebbcba" # rose
+      owner: "#eb6f92" # love
+      unknownrole: "#6e6a86" # muted

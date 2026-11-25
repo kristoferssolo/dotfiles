@@ -69,7 +69,7 @@ The operating system and profile control different choices. Chezmoi detects the
 OS automatically through `.chezmoi.os`. Linux desktop configs, Transmission daemon
 settings, Linux-specific shell files, and scripts that require Linux tools are
 excluded on macOS regardless of profile. MultiViewer, asm-lsp, cliamp, neomutt,
-spotify-tui, sql-language-server, sqruff, viu, and Zellij configs are also excluded
+spotify-tui, sql-language-server, viu, and Zellij configs are also excluded
 on macOS. btop stays shared. OmniWM, Karabiner, Solo Layout, and the Homebrew Fish
 environment are excluded on Linux. External fonts and GTK, Awesome, and Zathura downloads
 follow the same OS selection.
