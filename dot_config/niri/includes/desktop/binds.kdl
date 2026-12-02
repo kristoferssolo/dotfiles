@@ -1,20 +1,20 @@
 binds {
     XF86AudioRaiseVolume allow-when-locked=true {
         // spawn-sh "wpctl set-volume $(get-spotify-id) 0.02+ --limit 1.0"
-        spawn-sh "playerctl -p spotify volume 0.02+"
+        spawn-sh "playerctl -p spotify,cider volume 0.02+"
     }
     XF86AudioLowerVolume allow-when-locked=true {
         // spawn-sh "wpctl set-volume $(get-spotify-id) 0.02-"
-        spawn-sh "playerctl -p spotify volume 0.02-"
+        spawn-sh "playerctl -p spotify,cider volume 0.02-"
     }
     XF86AudioMute allow-when-locked=true {
-        spawn "sp" "play"
+        spawn "playerctl" "-p" "spotify,cider" "play-pause"
     }
     Page_Down allow-when-locked=true {
-        spawn "sp" "next"
+        spawn "playerctl" "-p" "spotify,cider" "next"
     }
     Page_Up allow-when-locked=true {
-        spawn "sp" "prev"
+        spawn "playerctl" "-p" "spotify,cider" "previous"
     }
     Mod+1 {
         focus-workspace "browser"
