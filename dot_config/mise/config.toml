@@ -1,5 +1,8 @@
 [settings]
 lockfile = true
+idiomatic_version_file_enable_tools = ["node"]
+shims.fallback_to_installed = true
+npm.package_manager = "pnpm"
 
 [tools]
 node = "latest"

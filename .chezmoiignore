@@ -53,6 +53,12 @@ Library/Keyboard Layouts/SoloLayout.bundle/**
 .config/fish/conf.d/00-mac.fish
 .local/share/vicinae/scripts/close-focused-window.sh
 {{ end }}
+{{ if ne .chezmoi.os "darwin" }}
+# Linux machines keep their own shell startup files.
+.zshenv
+.bashrc
+.bash_profile
+{{ end }}
 {{ if eq .chezmoi.os "darwin" }}
 # These application configs are only synced to Linux machines.
 {{ range list "MultiViewer" "asm-lsp" "cliamp" "neomutt" "spotify-tui" "sql-language-server" "viu" "zellij" -}}
