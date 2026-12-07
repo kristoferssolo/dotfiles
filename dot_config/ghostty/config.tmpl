@@ -23,7 +23,13 @@ title = "Ghostty"
 {{ if eq .chezmoi.os "linux" -}}
 class = "ghostty"
 {{ end -}}
+{{ if eq .chezmoi.os "darwin" -}}
+# Keep the native frame so macOS reports the window's corner radius. OmniWM
+# draws borderless windows' focus borders with rounded corners.
+window-decoration = auto
+{{ else -}}
 window-decoration = false
+{{ end -}}
 macos-titlebar-style = hidden
 window-theme = dark
 background-opacity = 0.95
