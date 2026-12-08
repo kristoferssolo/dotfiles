@@ -18,6 +18,8 @@ git clone https://github.com/kristoferssolo/SoloVim ~/.config/nvim
 - Keyboard: Karabiner-Elements with Solo Layout rules and the native Solo Layout bundle.
 - Terminal: Ghostty with Fish.
 - Editor and IDE: Neovim with SoloVim, and PyCharm with IdeaVim and the SoloVim keymap.
+- T3 Code: `~/.local/bin/codium` stands in for VSCodium, so "Open in VSCodium"
+  opens the file in Neovim inside the project's tmux session.
 - Shell tools: Starship, Atuin with local-only history, zoxide, fzf, eza, and bat.
 - Git interface: lazygit. Git identity and signing settings stay local to the Mac.
 - System monitor: btop.

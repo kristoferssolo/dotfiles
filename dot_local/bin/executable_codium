@@ -1,0 +1,141 @@
+#!/usr/bin/env bash
+# Stand-in for the VSCodium CLI: T3 Code lists "VSCodium" as an editor when
+# `codium` is on PATH, and this opens the target in Neovim inside tmux instead.
+#
+# T3 Code calls it as one of:
+#   codium --goto PATH:LINE[:COLUMN]
+#   codium --new-window DIR
+#   codium PATH
+#
+# Target session: the one with a pane whose cwd is the longest prefix of the
+# target, else the session of the most recently active tmux client. A file is
+# sent to an existing Neovim pane in that session when the file is under the
+# pane's cwd; otherwise a new tmux window runs Neovim.
+set -euo pipefail
+
+die() {
+	printf 'codium (tmux+nvim): %s\n' "$*" >&2
+	exit 1
+}
+
+target_arg=""
+while (($#)); do
+	case "$1" in
+	--goto | --new-window) ;;
+	--*) ;;
+	*) target_arg="$1" ;;
+	esac
+	shift
+done
+[[ -n "$target_arg" ]] || die "no path given"
+
+target_path="$target_arg"
+target_line=""
+target_column=""
+if [[ ! -e "$target_arg" && "$target_arg" =~ ^(.+):([0-9]+)(:([0-9]+))?$ ]]; then
+	target_path="${BASH_REMATCH[1]}"
+	target_line="${BASH_REMATCH[2]}"
+	target_column="${BASH_REMATCH[4]}"
+fi
+[[ "$target_path" == /* ]] || target_path="$PWD/$target_path"
+
+if [[ -d "$target_path" ]]; then
+	target_dir="$target_path"
+	target_file=""
+else
+	target_dir="$(dirname "$target_path")"
+	target_file="$target_path"
+fi
+
+# Most recently active client, i.e. the terminal showing tmux right now.
+read -r _ client_name client_session client_termname < <(
+	tmux list-clients -F '#{client_activity} #{client_name} #{session_name} #{client_termname}' 2>/dev/null |
+		sort -rn | head -n 1
+) || true
+[[ -n "${client_name:-}" ]] || die "no attached tmux client"
+
+is_under() { # is_under PATH DIR
+	[[ "$1" == "$2" || "$1" == "$2"/* ]]
+}
+
+target_session="$client_session"
+best_match_length=0
+while IFS=$'\t' read -r session_name pane_path; do
+	if is_under "$target_path" "$pane_path" && ((${#pane_path} > best_match_length)); then
+		best_match_length=${#pane_path}
+		target_session="$session_name"
+	fi
+done < <(tmux list-panes -a -F $'#{session_name}\t#{pane_current_path}')
+
+# Prefer the session's active pane when it runs Neovim, then other Neovim panes.
+nvim_pane_id=""
+nvim_pane_pid=""
+while IFS=$'\t' read -r pane_id pane_pid pane_command pane_path; do
+	[[ "$pane_command" == "nvim" ]] || continue
+	if [[ -n "$target_file" ]]; then
+		is_under "$target_file" "$pane_path" || continue
+	else
+		is_under "$target_dir" "$pane_path" || continue
+	fi
+	nvim_pane_id="$pane_id"
+	nvim_pane_pid="$pane_pid"
+	break
+done < <(tmux list-panes -s -t "$target_session:" \
+	-F $'#{?#{&&:#{window_active},#{pane_active}},0,1}\t#{pane_id}\t#{pane_pid}\t#{pane_current_command}\t#{pane_current_path}' |
+	sort -s -k1,1 | cut -f2-)
+
+# Neovim's server socket is named after the embedded server's pid, a
+# descendant of the pane's TUI process.
+find_nvim_socket() { # find_nvim_socket PANE_PID
+	local temp_dir="${TMPDIR:-$(getconf DARWIN_USER_TEMP_DIR)}"
+	local socket_path server_pid ancestor_pid _
+	for socket_path in "${temp_dir%/}/nvim.$USER"/*/nvim.*.0; do
+		[[ -S "$socket_path" ]] || continue
+		server_pid="${socket_path##*/nvim.}"
+		server_pid="${server_pid%.0}"
+		ancestor_pid="$server_pid"
+		for _ in 1 2 3 4; do
+			ancestor_pid="$(ps -o ppid= -p "$ancestor_pid" 2>/dev/null | tr -d ' ')"
+			[[ -n "$ancestor_pid" && "$ancestor_pid" != 1 ]] || break
+			if [[ "$ancestor_pid" == "$1" ]]; then
+				printf '%s\n' "$socket_path"
+				return 0
+			fi
+		done
+	done
+	return 1
+}
+
+nvim_socket=""
+if [[ -n "$nvim_pane_pid" ]]; then
+	nvim_socket="$(find_nvim_socket "$nvim_pane_pid")" || nvim_socket=""
+fi
+
+if [[ -n "$nvim_socket" ]]; then
+	focus_pane_id="$nvim_pane_id"
+	if [[ -n "$target_file" ]]; then
+		nvim --server "$nvim_socket" --remote-send '<C-\><C-N>'
+		nvim --server "$nvim_socket" --remote "$target_file"
+		if [[ -n "$target_line" ]]; then
+			nvim --server "$nvim_socket" \
+				--remote-send "<C-\\><C-N>:call cursor($target_line, ${target_column:-1})<CR>zz"
+		fi
+	fi
+else
+	window_dir="$(git -C "$target_dir" rev-parse --show-toplevel 2>/dev/null || printf '%s' "$target_dir")"
+	nvim_args=()
+	if [[ -n "$target_file" ]]; then
+		[[ -n "$target_line" ]] && nvim_args+=("+call cursor($target_line, ${target_column:-1})")
+		nvim_args+=("$target_file")
+	fi
+	focus_pane_id="$(tmux new-window -t "$target_session:" -c "$window_dir" -P -F '#{pane_id}' \
+		-- "$(command -v nvim)" ${nvim_args[@]+"${nvim_args[@]}"})"
+fi
+
+tmux select-window -t "$focus_pane_id"
+tmux select-pane -t "$focus_pane_id"
+tmux switch-client -c "$client_name" -t "$target_session"
+
+if [[ "$client_termname" == *ghostty* ]]; then
+	open -a Ghostty
+fi
