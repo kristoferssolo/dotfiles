@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Delete local branches whose work is already on the default branch.
+set -uo pipefail
+
+git fetch --prune --quiet origin || exit 0
+base=$(git symbolic-ref --short refs/remotes/origin/HEAD) || exit 0
+
+# "branch|sha" for every merged PR
+merged=$(gh pr list --state merged --limit 1000 \
+  --json headRefName,headRefOid \
+  --jq '.[] | .headRefName + "|" + .headRefOid' 2>/dev/null)
+
+git for-each-ref refs/heads \
+  --format='%(refname:short)|%(objectname)|%(upstream)|%(upstream:track)|%(worktreepath)' |
+while IFS='|' read -r branch sha upstream track worktree; do
+  # Checked out somewhere (main, dev, a live T3 worktree): leave it
+  [[ -n $worktree ]] && continue
+
+  if [[ $track == '[gone]' ]]; then
+    # Remote branch deleted: only drop it if this exact commit was merged in a PR
+    grep -Fxq -- "$branch|$sha" <<<"$merged" && git branch -D -- "$branch"
+  elif [[ -z $upstream ]] && (( $(git rev-list --count "$base..$branch") == 0 )); then
+    # Never pushed and no commits of its own (leftover T3 review branch)
+    git branch -D -- "$branch"
+  fi
+done
