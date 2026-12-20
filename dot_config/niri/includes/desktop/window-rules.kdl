@@ -19,6 +19,7 @@ window-rule {
 }
 window-rule {
     match at-startup=true app-id="Spotify"
+    match at-startup=true app-id="cider"
     match at-startup=true app-id="^com\\.github\\.wwmm\\.easyeffects$"
     open-maximized true
     open-on-workspace "music"
@@ -53,3 +54,4 @@ window-rule {
     }
     default-floating-position x=24 y=173 relative-to="top-right"
 }
+
