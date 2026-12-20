@@ -22,3 +22,4 @@ startup_command = "tmux new-window -c '#{session_path}' && tmux select-window -t
 name = "Agents"
 path = "~/repos/solo-protocol/"
 startup_command = "tmux new-window -c '#{session_path}' && tmux select-window -t 1 && clear"
+
