@@ -210,13 +210,16 @@ negated ignore patterns override exclusions. Git and jj remain
 excluded from this profile, so work identity and signing configuration stay local.
 
 OmniWM and Karabiner settings are tracked for macOS, including the work profile.
-OmniWM's settings include monitor identifiers and routing, so review those when
+OmniWM stores shortcuts, window rules, and display routing in `settings.luau`.
+Its active style, bar layout, and widget settings live in `shell/shell.luau`.
+Track both files. Leave generated type definitions, bundled styles, and legacy
+TOML backups local. Review monitor identifiers and routing when
 setting up a different Mac or display arrangement. Karabiner's main config,
 complex-modification assets, and Solo Layout builder are tracked; its backup
 directories stay local. After changing settings in either app, import the updates:
 
 ```sh
-chezmoi add ~/.config/omniwm/settings.toml
+chezmoi add ~/.config/omniwm/settings.luau ~/.config/omniwm/shell/shell.luau
 chezmoi add ~/.config/karabiner/karabiner.json ~/.config/karabiner/assets/complex_modifications
 chezmoi diff
 ```
