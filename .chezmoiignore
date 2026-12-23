@@ -1,5 +1,5 @@
-{{- /* Profiles: desktop, laptop, x11, x11-laptop, mac. */ -}}
-{{- if eq .profile "mac" }}
+{{- /* Machine profiles: executor, mantis, phantom. Legacy: x11, x11-laptop. */ -}}
+{{- if eq .profile "phantom" "mac" }}
 # Only deploy the selected applications and keyboard layout on a work Mac.
 **
 !.config
@@ -161,7 +161,7 @@ Library/Keyboard Layouts/SoloLayout.bundle/**
 {{ end }}
 
 # Linux desktop variants retain their existing profile selection.
-{{ if not (and (eq .chezmoi.os "linux") (or (eq .profile "desktop") (eq .profile "laptop"))) }}
+{{ if not (and (eq .chezmoi.os "linux") (eq .profile "executor" "mantis" "desktop" "laptop")) }}
 .config/ashell/**
 .config/gtklock/**
 .config/hypr/**

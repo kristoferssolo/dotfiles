@@ -1,4 +1,4 @@
-{{- if and (eq .chezmoi.os "linux") (or (eq .profile "x11") (eq .profile "desktop")) }}
+{{- if and (eq .chezmoi.os "linux") (eq .profile "executor" "desktop" "x11") }}
 [".config/obs-studio/themes"]
 type = "archive"
 url = "https://github.com/rose-pine/obs/archive/refs/heads/main.tar.gz"

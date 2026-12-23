@@ -1,5 +1,5 @@
 # Shared defaults. Override these per machine in ~/.config/chezmoi/chezmoi.toml.
-profile = "desktop"
+profile = "executor"
 dpi = "96"
 font_size = "10"
 terminal = "rio"

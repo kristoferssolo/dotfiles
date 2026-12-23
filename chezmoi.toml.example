@@ -2,12 +2,12 @@
 sourceDir = "~/.dotfiles"
 
 [data]
-# The OS is detected automatically. Use mac for the small work application set.
-# profile = "laptop" # desktop, laptop, x11, x11-laptop, or mac
+# The OS is detected automatically. Use phantom for the small work application set.
+# profile = "mantis" # executor, mantis, phantom, or legacy x11 and x11-laptop
 # dpi = "96"
 # font_size = "12"
 # terminal = "ghostty"
 # browser = "floorp"
 # waybar_font_size = "14px"
-# atuin_sync = false # Local-only history on any profile; always false for mac.
+# atuin_sync = false # Local-only history on any profile; always false for phantom.
 # mekle_search_dirs = ["~/repos/"] # Linux only; mekle config stays local on macOS.
