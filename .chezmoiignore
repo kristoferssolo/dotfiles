@@ -54,7 +54,6 @@
 Library/Keyboard Layouts/SoloLayout.bundle
 Library/Keyboard Layouts/SoloLayout.bundle/**
 .config/fish/conf.d/00-mac.fish
-.local/bin/codium
 .local/share/vicinae/scripts/close-focused-window.sh
 {{ end }}
 {{ if ne .chezmoi.os "darwin" }}

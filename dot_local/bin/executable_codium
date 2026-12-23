@@ -55,8 +55,8 @@ else
 fi
 
 # Most recently active client, i.e. the terminal showing tmux right now.
-read -r _ client_name client_session client_termname < <(
-	tmux list-clients -F '#{client_activity} #{client_name} #{session_name} #{client_termname}' 2>/dev/null |
+read -r _ client_name client_pid client_termname client_session < <(
+	tmux list-clients -F '#{client_activity} #{client_name} #{client_pid} #{client_termname} #{session_name}' 2>/dev/null |
 		sort -rn | head -n 1
 ) || true
 [[ -n "${client_name:-}" ]] || die "no attached tmux client"
@@ -126,9 +126,14 @@ done < <(list_session_panes)
 # Neovim's server socket is named after the embedded server's pid, a
 # descendant of the pane's TUI process.
 find_nvim_socket() { # find_nvim_socket PANE_PID
-	local temp_dir="${TMPDIR:-$(getconf DARWIN_USER_TEMP_DIR)}"
+	local temp_dir="${TMPDIR:-}"
+	if [[ -z "$temp_dir" ]]; then
+		temp_dir="$(getconf DARWIN_USER_TEMP_DIR 2>/dev/null)" || temp_dir=/tmp
+	fi
 	local socket_path server_pid ancestor_pid _
-	for socket_path in "${temp_dir%/}/nvim.$USER"/*/nvim.*.0; do
+	# Neovim uses XDG_RUNTIME_DIR when set (Linux), else the temp directory.
+	for socket_path in ${XDG_RUNTIME_DIR:+"$XDG_RUNTIME_DIR"/nvim.*.0} \
+		"${temp_dir%/}/nvim.$USER"/*/nvim.*.0; do
 		[[ -S "$socket_path" ]] || continue
 		server_pid="${socket_path##*/nvim.}"
 		server_pid="${server_pid%.0}"
@@ -191,6 +196,25 @@ tmux select-window -t "$focus_pane_id"
 tmux select-pane -t "$focus_pane_id"
 tmux switch-client -c "$client_name" -t "$target_session"
 
-if [[ "$client_termname" == *ghostty* ]]; then
-	open -a Ghostty
+# Focus the niri window whose process is an ancestor of the tmux client.
+focus_niri_window() { # focus_niri_window CLIENT_PID
+	local windows window_id ancestor_pid="$1"
+	windows="$(niri msg --json windows)" || return 0
+	while [[ -n "$ancestor_pid" ]] && ((ancestor_pid > 1)); do
+		window_id="$(jq -r --argjson pid "$ancestor_pid" \
+			'first(.[] | select(.pid == $pid) | .id) // empty' <<<"$windows")" || return 0
+		if [[ -n "$window_id" ]]; then
+			niri msg action focus-window --id "$window_id"
+			return 0
+		fi
+		ancestor_pid="$(ps -o ppid= -p "$ancestor_pid" 2>/dev/null | tr -d ' ')" || return 0
+	done
+}
+
+if [[ "$OSTYPE" == darwin* ]]; then
+	if [[ "$client_termname" == *ghostty* ]]; then
+		open -a Ghostty
+	fi
+elif [[ -n "${NIRI_SOCKET:-}" ]] && command -v jq >/dev/null; then
+	focus_niri_window "$client_pid"
 fi
