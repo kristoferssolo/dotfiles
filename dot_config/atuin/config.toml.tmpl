@@ -1,4 +1,4 @@
-{{- $sync := and .atuin_sync (ne .profile "mac") -}}
+{{- $sync := and .atuin_sync (not (eq .profile "phantom" "mac")) -}}
 # Work machines keep history local, even if atuin_sync is enabled in local data.
 auto_sync = {{ $sync }}
 update_check = {{ $sync }}

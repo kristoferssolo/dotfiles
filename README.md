@@ -26,7 +26,7 @@ git clone https://github.com/kristoferssolo/SoloVim ~/.config/nvim
 
 ### Linux
 
-- Window manager: Niri for the desktop and laptop profiles. Hyprland configs are
+- Window manager: Niri for the executor and mantis profiles. Hyprland configs are
   also included; the X11 profiles use AwesomeWM.
 - Terminals: Rio by default, with Ghostty and Alacritty configs also available.
 - Desktop shell and notifications: ashell and Mako, with Waybar and Dunst configs
@@ -49,7 +49,7 @@ config in this repository does not install the app or enable it in every profile
 
 ## Profiles
 
-The default profile is `desktop`. Its values live in `.chezmoidata.toml`.
+The default profile is `executor`. Its values live in `.chezmoidata.toml`.
 Set a machine-specific profile and overrides in chezmoi's untracked config:
 
 ```sh
@@ -57,15 +57,15 @@ mkdir -p ~/.config/chezmoi
 cp chezmoi.toml.example ~/.config/chezmoi/chezmoi.toml
 ```
 
-Available profiles are:
+Choose the machine name in the local config.
 
 | Profile | Use |
 | --- | --- |
-| `desktop` | Niri and Hyprland desktop setup |
-| `laptop` | Niri and Hyprland laptop setup |
-| `x11` | Awesome desktop setup |
-| `x11-laptop` | Awesome laptop setup |
-| `mac` | Small work setup with Fish, local-only Atuin, Ghostty, Starship, bat, btop, lazygit, IdeaVim, Karabiner, Solo Layout, and OmniWM |
+| `executor` | Niri and Hyprland desktop setup |
+| `mantis` | Niri and Hyprland laptop setup |
+| `x11` | Legacy Awesome desktop setup |
+| `x11-laptop` | Legacy Awesome laptop setup |
+| `phantom` | Small work setup with Fish, local-only Atuin, Ghostty, Starship, bat, btop, lazygit, IdeaVim, Karabiner, Solo Layout, and OmniWM |
 
 The operating system and profile control different choices. Chezmoi detects the
 OS automatically through `.chezmoi.os`. Linux desktop configs, Transmission daemon
@@ -77,7 +77,8 @@ environment are excluded on Linux. External fonts and GTK, Awesome, and Zathura 
 follow the same OS selection.
 
 Profiles select Linux desktop variants or the smaller work application set.
-The default remains `desktop`; select `mac` explicitly on the work Mac to keep
+Existing configs can still use `desktop` for `executor`, `laptop` for `mantis`,
+and `mac` for `phantom`. Select `phantom` explicitly on the work Mac to keep
 personal applications and identities excluded. No `os` setting is needed in the
 local config. See [chezmoi's machine differences guide](https://www.chezmoi.io/user-guide/manage-machine-to-machine-differences/)
 for the template and ignore mechanisms.
@@ -108,7 +109,7 @@ just plugins
 
 ## Work Mac
 
-The `mac` profile deploys only the configs listed above. It excludes Linux
+The `phantom` profile deploys only the configs listed above. It excludes Linux
 desktop settings, personal Git and jj identities, MultiViewer setups, and the
 scripts and data under `~/.local`. New application configs stay excluded until
 they are added to the work profile's list in `.chezmoiignore`.
@@ -130,7 +131,7 @@ contents. If it already exists, merge these settings into it:
 sourceDir = "~/.dotfiles"
 
 [data]
-profile = "mac"
+profile = "phantom"
 font_size = "14"
 
 [git]
@@ -203,7 +204,7 @@ for small differences within shared files. Fish's shared aliases live in
 `aliases.fish`; Linux commands and GNU-specific flags live in `linux-aliases.fish`.
 The existing Zsh and legacy shell setup remains Linux-only; macOS uses Fish.
 
-The `mac` profile also has an explicit application allowlist at the top of
+The `phantom` profile also has an explicit application allowlist at the top of
 `.chezmoiignore`. Add shared applications there when you want them on the work
 machine. Guard platform-specific allowlist entries with `.chezmoi.os` too, since
 negated ignore patterns override exclusions. Git and jj remain
@@ -256,7 +257,7 @@ Sesh has separate plain TOML configs in `.chezmoitemplates/sesh/`:
 
 Edit the appropriate file to change that platform's sessions and windows.
 Chezmoi selects it by OS and writes it to `~/.config/sesh/sesh.toml`.
-The small `mac` profile still excludes sesh; other profiles deploy it on both OSes.
+The small `phantom` profile still excludes sesh; other profiles deploy it on both OSes.
 
 ## Checking platform selection
 
