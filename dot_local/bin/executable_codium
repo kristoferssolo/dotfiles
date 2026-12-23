@@ -33,10 +33,16 @@ done
 target_path="$target_arg"
 target_line=""
 target_column=""
-if [[ ! -e "$target_arg" && "$target_arg" =~ ^(.+):([0-9]+)(:([0-9]+))?$ ]]; then
-	target_path="${BASH_REMATCH[1]}"
-	target_line="${BASH_REMATCH[2]}"
-	target_column="${BASH_REMATCH[4]}"
+if [[ ! -e "$target_arg" ]]; then
+	# Try LINE:COLUMN first, since the greedy path would swallow the line.
+	if [[ "$target_arg" =~ ^(.+):([0-9]+):([0-9]+)$ ]]; then
+		target_path="${BASH_REMATCH[1]}"
+		target_line="${BASH_REMATCH[2]}"
+		target_column="${BASH_REMATCH[3]}"
+	elif [[ "$target_arg" =~ ^(.+):([0-9]+)$ ]]; then
+		target_path="${BASH_REMATCH[1]}"
+		target_line="${BASH_REMATCH[2]}"
+	fi
 fi
 [[ "$target_path" == /* ]] || target_path="$PWD/$target_path"
 
