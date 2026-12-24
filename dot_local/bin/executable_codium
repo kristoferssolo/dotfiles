@@ -46,12 +46,18 @@ if [[ ! -e "$target_arg" ]]; then
 fi
 [[ "$target_path" == /* ]] || target_path="$PWD/$target_path"
 
+# Resolve symlinked parents (e.g. ~/repos), since tmux reports physical paths.
 if [[ -d "$target_path" ]]; then
-	target_dir="$target_path"
+	target_dir="$(cd -P -- "$target_path" && pwd)"
 	target_file=""
+	target_path="$target_dir"
 else
 	target_dir="$(dirname "$target_path")"
-	target_file="$target_path"
+	if [[ -d "$target_dir" ]]; then
+		target_dir="$(cd -P -- "$target_dir" && pwd)"
+	fi
+	target_file="$target_dir/$(basename "$target_path")"
+	target_path="$target_file"
 fi
 
 # Most recently active client, i.e. the terminal showing tmux right now.
