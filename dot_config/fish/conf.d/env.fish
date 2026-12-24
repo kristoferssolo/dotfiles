@@ -23,3 +23,6 @@ if not string match -q -- "$PNPM_HOME/bin" $PATH
   set -gx PATH "$PNPM_HOME/bin" $PATH
 end
 # pnpm end
+
+# mise shims go last, so fnm, rustup and system binaries win
+test -d "$XDG_DATA_HOME/mise/shims"; and fish_add_path --append --path "$XDG_DATA_HOME/mise/shims"
